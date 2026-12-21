@@ -57,7 +57,7 @@ El usuario suele escribir algo como "Yanussi: el viernes 1.2M a Panelo por zanja
    ```bash
    python3 -I <skill>/scripts/generar_recibo_zh.py recibo.json recibo.pdf
    ```
-   Una A4 con dos copias completas e iguales (arriba "Copia para el obrero", abajo "Copia para ZH Construcciones") y línea de corte; cada copia lleva fecha, proyecto, apellido y nombre, concepto, ubicación / mes a pagar / forma de pago, el bloque OBSERVACIONES, el monto en letras y números, y firma + aclaración y DNI. Nombre: `PAGO VIERNES 20.11.2026 (1.200.000) ALBAÑIL - Galpon Yanussi.pdf`. `generar_recibo_pdf.py` (encabezado Zuppa Hermanos, texto rojo) es el formato anterior: usalo solo si el usuario lo pide.
+   Una A4 con dos copias completas e iguales (arriba "Copia para el obrero", abajo "Copia para ZH Construcciones"), cada una centrada en su mitad con el mismo margen arriba y abajo, y la línea de corte justo a 148,5 mm con marcas en los bordes: al cortar quedan dos medias hojas idénticas; cada copia lleva fecha, proyecto, apellido y nombre, concepto, ubicación / mes a pagar / forma de pago, el bloque OBSERVACIONES, el monto en letras y números, y firma + aclaración y DNI. Nombre: `PAGO VIERNES 20.11.2026 (1.200.000) ALBAÑIL - Galpon Yanussi.pdf`. `generar_recibo_pdf.py` (encabezado Zuppa Hermanos, texto rojo) es el formato anterior: usalo solo si el usuario lo pide.
 5. Mirá la imagen y subilo a la carpeta de recibos de la obra, sin duplicar nombres.
 
 ## 4. ICC Córdoba

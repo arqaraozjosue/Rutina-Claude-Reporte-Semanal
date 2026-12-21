@@ -59,14 +59,11 @@ def caja(c, x, y, w, h, etiqueta, valor, reg, bold, tam=10):
     c.drawString(x + 7, y + 7, texto)
 
 
-def copia(c, top, d, reg, bold, leyenda):
-    """Dibuja una copia dentro de la mitad de hoja cuyo borde superior es `top`."""
-    alto = H / 2
+def copia(c, yt, d, reg, bold, leyenda):
+    """Dibuja una copia cuyo recuadro empieza en `yt` (borde superior) y devuelve su alto.
+    El alto depende de los datos (ubicación, mes, observaciones), por eso main() la mide
+    primero y después la centra en su media hoja."""
     x0, x1 = M - 8, W - M + 8
-    yt, yb = top - 22, top - alto + 22          # recuadro de la copia
-    c.setStrokeColor(LINEA)
-    c.setLineWidth(0.8)
-    c.roundRect(x0, yb, x1 - x0, yt - yb, 8, stroke=1, fill=0)
     # Encabezado (dentro del recuadro, esquinas superiores redondeadas)
     hh = 44
     p = c.beginPath()
@@ -195,8 +192,8 @@ def copia(c, top, d, reg, bold, leyenda):
         c.drawString(M + 14, ty, ln)
         ty -= 11
 
-    # Firmas, al pie del recuadro
-    yf = yb + 34
+    # Firmas, debajo del monto (espacio para firmar a mano)
+    yf = y - 58
     c.setStrokeColor(HexColor("#9AA3B5"))
     c.setLineWidth(0.6)
     fw = 200
@@ -207,31 +204,49 @@ def copia(c, top, d, reg, bold, leyenda):
     c.drawCentredString(M + 10 + fw / 2, yf - 11, "Firma")
     c.drawCentredString(W - M - 10 - fw / 2, yf - 11, "Aclaración y DNI")
 
+    # Recuadro de la copia (se dibuja al final porque su alto depende del contenido)
+    yb = yf - 26
+    c.setStrokeColor(LINEA)
+    c.setLineWidth(0.8)
+    c.roundRect(x0, yb, x1 - x0, yt - yb, 8, stroke=1, fill=0)
+    return yt - yb
+
 
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     d = json.load(open(sys.argv[1], encoding="utf-8"))
     reg, bold = cargar_fuentes()
+
+    # 1) Medir el alto de una copia en un lienzo descartable
+    import io
+    alto_copia = copia(canvas.Canvas(io.BytesIO(), pagesize=A4), H, d, reg, bold, "")
+    mitad = H / 2
+    margen = (mitad - alto_copia) / 2          # mismo margen arriba y abajo en cada mitad
+
     c = canvas.Canvas(sys.argv[2], pagesize=A4)
     c.setTitle(nombre_archivo(d)[:-4])
-    copia(c, H, d, reg, bold, "COPIA PARA EL OBRERO")
-    # Línea de corte
-    c.setStrokeColor(HexColor("#B9C0CC"))
-    c.setDash(4, 3)
-    c.setLineWidth(0.7)
-    c.line(20, H / 2, W - 20, H / 2)
+    # 2) Cada copia centrada en su mitad: al cortar por la mitad quedan dos A5 idénticos
+    copia(c, H - margen, d, reg, bold, "COPIA PARA EL OBRERO")
+    copia(c, mitad - margen, d, reg, bold, "COPIA PARA ZH CONSTRUCCIONES")
+
+    # 3) Línea de corte exactamente a la mitad de la hoja + marcas en los bordes
+    gris = HexColor("#9AA3B5")
+    c.setStrokeColor(gris)
+    c.setLineWidth(0.6)
+    c.setDash(3, 3)
+    c.line(26, mitad, W / 2 - 40, mitad)
+    c.line(W / 2 + 40, mitad, W - 26, mitad)
     c.setDash()
-    c.setFillColor(HexColor("#FFFFFF"))
-    c.rect(W / 2 - 34, H / 2 - 5, 68, 10, stroke=0, fill=1)
-    c.setFillColor(HexColor("#9AA3B5"))
+    c.setLineWidth(0.9)
+    c.line(0, mitad, 18, mitad)                # marcas sólidas en los bordes, para guiar el corte
+    c.line(W - 18, mitad, W, mitad)
+    c.setFillColor(gris)
     c.setFont(reg, 6.5)
-    c.drawCentredString(W / 2, H / 2 - 2.3, "cortar aquí")
-    copia(c, H / 2, d, reg, bold, "COPIA PARA ZH CONSTRUCCIONES")
+    c.drawCentredString(W / 2, mitad - 2.3, "cortar aquí")
     c.showPage()
     c.save()
     print(nombre_archivo(d))
-
 
 if __name__ == "__main__":
     main()

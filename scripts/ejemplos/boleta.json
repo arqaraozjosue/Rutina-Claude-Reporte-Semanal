@@ -1,0 +1,4 @@
+{"obra": "Galpon Yanussi", "fecha": "20/11/26", "proyecto": "GALPONES SAN SEVERINO", "con_recibo": 2,
+ "formato_nombre": "Pagos {dd}-{mm}-{aa} Galpon Yanussi. Monto ${monto}.pdf",
+ "filas": [["Baño Químico", "Otros", "Alquiler de baño químico - Septiembre, Octubre", "transferencia\nmarcelo.239", 170000],
+           ["Albañil Panelo", "Movimiento de suelo y fundaciones", "Cavado de zanjas para viga riostras laterales", "Efectivo", 1200000]]}

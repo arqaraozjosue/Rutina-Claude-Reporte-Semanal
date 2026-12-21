@@ -1,0 +1,58 @@
+# Prueba la skill pagos-obra en cada PR que la toque y, al fusionar en main,
+# publica dist/pagos-obra.skill en el release "skill-pagos-obra" (siempre el mismo link):
+# https://github.com/arqaraozjosue/Rutina-Claude-Reporte-Semanal/releases/download/skill-pagos-obra/pagos-obra.skill
+name: Skill pagos-obra
+
+on:
+  pull_request:
+    paths:
+      - ".claude/skills/pagos-obra/**"
+      - "scripts/empaquetar_skill.sh"
+      - "scripts/probar_skill.sh"
+      - "scripts/ejemplos/**"
+      - ".github/workflows/skill-pagos-obra.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".claude/skills/pagos-obra/**"
+      - "scripts/empaquetar_skill.sh"
+      - "scripts/probar_skill.sh"
+      - "scripts/ejemplos/**"
+      - ".github/workflows/skill-pagos-obra.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probar-y-publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install reportlab pypdf
+      - name: Probar boleta y recibo
+        run: scripts/probar_skill.sh pdf-prueba
+      - name: Empaquetar la skill
+        run: scripts/empaquetar_skill.sh
+      - name: Guardar PDF de prueba y skill
+        uses: actions/upload-artifact@v4
+        with:
+          name: pagos-obra
+          path: |
+            dist/pagos-obra.skill
+            pdf-prueba/*.pdf
+      - name: Publicar en el release skill-pagos-obra
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view skill-pagos-obra >/dev/null 2>&1; then
+            gh release create skill-pagos-obra --title "Skill pagos-obra (última versión)" \
+              --notes "Archivo para instalar en claude.ai → Configuración → Capacidades → Skills. Se actualiza solo cada vez que se fusiona un cambio en .claude/skills/pagos-obra."
+          fi
+          gh release upload skill-pagos-obra dist/pagos-obra.skill --clobber
+          gh release edit skill-pagos-obra --notes "Archivo para instalar en claude.ai → Configuración → Capacidades → Skills. Se actualiza solo cada vez que se fusiona un cambio en .claude/skills/pagos-obra. Última versión: commit ${GITHUB_SHA::7} del $(date -u +%d/%m/%Y)."
